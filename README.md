@@ -1,23 +1,35 @@
-I build the layer that decides whether an LLM run counted — validators, sandboxed verifiers, per-response scorecards, and traces you can read after the run. In [self-correcting-agents](https://github.com/sugeerth/self-correcting-agents), switching on the targeted critic takes text-to-SQL from 25.0% to 91.7% valid outputs (simulated engine, seed 42, max 3 attempts); swapping it for a generic critic recovers nothing and spends 2.50 mean attempts against 1.92.
+### Sugeerth Murugesan
 
-No API keys: the committed benchmark tables regenerate from a clean clone. `python3 -m selfcorrect bench --domain sqlq --ablation --out /tmp/bench_sqlq` diffs byte-identical against the table in the repo, and `python3 agent_framework.py verify` re-executes every committed ARC `solve()` in the sandbox.
+**ML Engineer / Scientist · Vision, Multimodal & Agentic AI**
 
-## Selected work
+I build models that see and act, agents that improve them, and verifiers that check whether they really got better. Each project below runs from a clean clone or in the browser, and every number traces to a committed result.
 
-| Project | What it shows |
-| --- | --- |
-| [self-correcting-agents](https://github.com/sugeerth/self-correcting-agents) · [demo](https://sugeerth.github.io/self-correcting-agents/demo.html) | Validate → critique → repair loop with deterministic validators across invoice extraction, text-to-SQL, and computer use. The benchmark runs against a deterministic fault-injecting engine, not a live model; the two committed tables regenerate byte-identically. |
-| [clip-vlm-101](https://github.com/sugeerth/clip-vlm-101) · [search demo](https://sugeerth.github.io/clip-vlm-101/) · [100k index](https://sugeerth.github.io/clip-vlm-101/scale.html) | One retrieval design carried from an exact-search core to an OPQ-compressed index the browser serves itself. OPQ at 64 bytes/vector plus a short exact re-rank holds recall@10 at 0.92 against exact float32 over 690k real vectors — 32× smaller. 40 Python tests, and 11 of the 12 Node suites pin the browser JS to its Python twin. |
-| [glass-box-rag](https://github.com/sugeerth/glass-box-rag) · [demo](https://sugeerth.github.io/glass-box-rag/) | RAG where every answer carries citations and a groundedness / helpfulness / accuracy scorecard: groundedness is per-sentence token overlap against the chunks that answer cited, helpfulness blends query coverage with citation presence and length, accuracy is token-F1 against a gold answer where one exists. The keyless FastAPI service mirrors the browser scoring code so both behave identically. |
-| [langgraph-glassbox-agent](https://github.com/sugeerth/langgraph-glassbox-agent) | A LangGraph agent (9 nodes, 3 routers) that emits a per-run trace and scorecard, and pauses on `interrupt()` for human approval — approve, deny, and the paused `awaiting_human` state each covered by tests, resumed by `thread_id`. |
-| [simple_agent_tracer](https://github.com/sugeerth/simple_agent_tracer) | Captures multi-agent runs as a causal DAG in SQLite behind FastAPI + WebSocket, with a React dashboard and rule-based risk detectors (loops, tool thrashing, context overflow, reasoning collapse). Its adapter tails append-only Claude Code JSONL transcripts and rebuilds the DAG. The model-backed judge panel is sketched in `ARCHITECTURE.md`, not wired up. |
-| [multimodal-training-sweep](https://github.com/sugeerth/multimodal-training-sweep) | A sweep orchestrator that runs training jobs as parallel subprocesses, detects stalled runs from their metric stream, and relaunches them at half the batch size, recording every run and intervention in SQLite. Any process that emits one JSON metric line per step plugs in; the trainer shipped in the repo is a stub that emits a simulated curve so the orchestrator can be exercised without GPUs. 22 tests, including a real-subprocess watchdog test with an injected clock. |
-| [arc-agi-solver](https://github.com/sugeerth/arc-agi-solver) | ARC-AGI program synthesis judged by a sandboxed verifier: an LLM-written `solve()` counts only if it reproduces every training pair *and* the held-out test output, which is stripped from what the generator sees. 22 of 23 tasks verify from a clean clone — a curated small-grid subset, not a leaderboard score — where the 1.5B–3B local baselines solve 0. |
+#### Capstones
 
-Also: [langgraph-agents-lab](https://github.com/sugeerth/langgraph-agents-lab) — offline LangGraph examples where a scripted stand-in model makes tool-use failures fire on command, so each one can be asserted on.
+**[Agentic Post-Training (Rung)](https://github.com/sugeerth/agentic-post-training)**: a small LLM teaches itself to use a calculator on multi-step word problems, with no human labels. Five agents run the loop: curriculum, actor, verifier, a GRPO + LoRA learner, and an assessor on a fixed held-out suite. On Qwen2.5-0.5B, 60 steps and 36 minutes on a laptop, held-out accuracy went from **37.5% to 60.0%** (+22.5 pts, 95% CI +15.0 to +30.8). [Replay the run](https://sugeerth.github.io/agentic-post-training/demo.html) · [results](https://sugeerth.github.io/agentic-post-training/results.html)
 
-[gpu-training-notebooks](https://github.com/sugeerth/gpu-training-notebooks) — SFT / LoRA / QLoRA / DPO / GRPO sized for Kaggle's free 2×T4.
+**[Prism](https://sugeerth.github.io/prism/)**: an explorer that traces a prediction inside models up to 120B parameters, to show why a model answered the way it did.
 
-Before this: research code for brain-network analysis and visualization ([ECoG-ClusterFlow](https://github.com/sugeerth/ECoG-ClusterFlow), [BrainModulyzer](https://github.com/sugeerth/BrainModulyzer)) — where the habit of making a system's internals inspectable comes from.
+#### Selected work
 
-Longer write-ups at [sugeerth.github.io](https://sugeerth.github.io/). Open to Senior/Staff work on LLM evaluation and agent reliability — sugeerthmuru@gmail.com.
+| | Project | What it shows |
+|---|---|---|
+| Agents | [ARC-AGI Solver](https://github.com/sugeerth/arc-agi-solver) · [live demo](https://sugeerth.github.io/arc-agi-solver/) | Parallel LLM coding agents write a `solve()` program per task. A sandboxed verifier counts it only if it reproduces every training pair and the hidden test output. 22 of 23 curated eval tasks solved, against 0 of 10 for small zero-shot baselines. The verifier re-runs in your browser. |
+| Agents | [AgentDiff](https://github.com/sugeerth/agentdiff) · [dashboard](https://sugeerth.github.io/agentdiff/) | `git diff` for agent runs. It compares two trajectories step by step and names the step where one went wrong. MIT, no dependencies. |
+| Agents | [Text-to-SQL Agent](https://github.com/sugeerth/text-to-sql-agent) · [live](https://sugeerth.github.io/text-to-sql-agent/) | Schema-aware prompt, read-only guard and an error-fed repair loop: 2/10 with a naive prompt, 10/10 with the agent, about 1 s P50. |
+| Vision | [CLIP Image Search](https://github.com/sugeerth/clip-vlm-101) · [live](https://sugeerth.github.io/clip-vlm-101/) | Image and text search in about 600 lines, scaled to a 690k-vector OPQ index at 64 bytes a vector: 32x smaller than float32, recall@10 of 0.92. Runs entirely in the browser. |
+| Multimodal | [GPU Training Lab](https://github.com/sugeerth/gpu-training-notebooks) · [site](https://sugeerth.github.io/gpu-training-notebooks/) | Multi-GPU notebooks sized for Kaggle's free 2xT4: SFT, LoRA/QLoRA, DPO/GRPO, vision-language fine-tuning, and a serving track. |
+| Post-training | [post-training-lab](https://github.com/sugeerth/post-training-lab) | SFT, DPO and GRPO from the loss function up: DPO written by hand and checked against TRL, a laptop walkthrough, and a full pipeline. |
+
+<details>
+<summary><b>More</b></summary>
+
+- [self-improving-agents](https://github.com/sugeerth/self-improving-agents): propose a change, measure it on held-out data, keep it only if the score moved
+- [self-correcting-agents](https://github.com/sugeerth/self-correcting-agents) · [demo](https://sugeerth.github.io/self-correcting-agents/): a bounded generate, validate, critique and repair loop with executable checks
+- [llm-router](https://github.com/sugeerth/llm-router) · [live](https://sugeerth.github.io/llm-router/): an in-browser router over 12 models with a cheapest-first cascade
+- [multimodal-training-sweep](https://github.com/sugeerth/multimodal-training-sweep): parallel training sweeps with a stall-recovery watchdog
+- [sglang-vllm-playground](https://github.com/sugeerth/sglang-vllm-playground): TTFT and throughput benchmarks against your own inference servers
+
+</details>
+
+Writing and more projects at **[sugeerth.github.io](https://sugeerth.github.io/)** · PhD in Computer Science, UC Davis
